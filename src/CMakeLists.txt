@@ -22,6 +22,9 @@ target_link_libraries(${PACKAGE} PUBLIC
     Qt6::Gui
     Qt6::Qml
     Qt6::Quick
+    )
+
+target_link_libraries(${PACKAGE} PRIVATE
     ${MLITE6}
     ${MDECLARATIVE}
     )
