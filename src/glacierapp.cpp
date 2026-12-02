@@ -101,6 +101,7 @@ QQmlApplicationEngine* GlacierApp::engine(QObject* parent)
 {
     static QQmlApplicationEngine* s_engine = nullptr;
     if (!s_engine) {
+        setenv("QT_QUICK_CONTROLS_STYLE", "Nemo", 1);
         s_engine = new QQmlApplicationEngine(parent);
     }
     return s_engine;
