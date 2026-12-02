@@ -1,0 +1,26 @@
+add_executable(teststeps-app teststeps-app.cpp)
+target_link_libraries(teststeps-app
+    Qt6::Gui
+    Qt6::Quick
+    Glacier::App)
+
+function(add_steps_test NAME)
+    add_test(NAME ${NAME}
+        COMMAND teststeps-app ${CMAKE_CURRENT_SOURCE_DIR}/teststeps.qml)
+    set(ENVIRONMENT
+        QT_QPA_PLATFORM=offscreen
+        GLACIER_TEST_STEPS=${CMAKE_CURRENT_SOURCE_DIR}/${NAME}.steps
+        GLACIER_TEST_DIR=${CMAKE_CURRENT_BINARY_DIR}/shots)
+    set_tests_properties(${NAME} PROPERTIES
+        ENVIRONMENT "${ENVIRONMENT}"
+        TIMEOUT 30)
+endfunction()
+
+add_steps_test(teststeps-pass)
+add_steps_test(teststeps-expect-fails)
+add_steps_test(teststeps-waitfor-fails)
+set_tests_properties(teststeps-expect-fails teststeps-waitfor-fails PROPERTIES WILL_FAIL TRUE)
+
+add_test(NAME teststeps-shot-saved
+    COMMAND ${CMAKE_COMMAND} -E md5sum ${CMAKE_CURRENT_BINARY_DIR}/shots/form.png)
+set_tests_properties(teststeps-shot-saved PROPERTIES DEPENDS teststeps-pass)
