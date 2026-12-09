@@ -26,6 +26,7 @@
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
+#include <QScreen>
 #include <QStandardPaths>
 #include <QTranslator>
 #include <QtQml>
@@ -137,17 +138,21 @@ QQuickWindow* GlacierApp::showWindow(QString rootQMLPath)
     }
 
     /*Load last params of window*/
+    QSize defaultSize(480, 640);
+    if (window->screen()) {
+        defaultSize = window->screen()->availableSize();
+    }
 #ifdef HAS_MLITE
     window->setX((MDConfItem(QStringLiteral("/nemo/apps/%1/size/x").arg(qApp->applicationName()))).value(0).toInt());
     window->setY((MDConfItem(QStringLiteral("/nemo/apps/%1/size/y").arg(qApp->applicationName()))).value(0).toInt());
-    window->setWidth((MDConfItem(QStringLiteral("/nemo/apps/%1/size/w").arg(qApp->applicationName()))).value(480).toInt());
-    window->setHeight((MDConfItem(QStringLiteral("/nemo/apps/%1/size/h").arg(qApp->applicationName()))).value(480).toInt());
+    window->setWidth((MDConfItem(QStringLiteral("/nemo/apps/%1/size/w").arg(qApp->applicationName()))).value(defaultSize.width()).toInt());
+    window->setHeight((MDConfItem(QStringLiteral("/nemo/apps/%1/size/h").arg(qApp->applicationName()))).value(defaultSize.height()).toInt());
 #else
     QSettings settings;
     window->setX(settings.value("size/x", 0).toInt());
     window->setY(settings.value("size/y", 0).toInt());
-    window->setWidth(settings.value("size/w", 480).toInt());
-    window->setHeight(settings.value("size/h", 640).toInt());
+    window->setWidth(settings.value("size/w", defaultSize.width()).toInt());
+    window->setHeight(settings.value("size/h", defaultSize.height()).toInt());
 
 #endif
 
