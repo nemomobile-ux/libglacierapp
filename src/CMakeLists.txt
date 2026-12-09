@@ -1,5 +1,6 @@
-set(SRC glacierapp.cpp )
+set(SRC glacierapp.cpp teststeps.cpp)
 set(HEADERS glacierapp.h)
+set(PRIVATE_HEADERS teststeps.h)
 
 set(PACKAGE glacierapp${LIBGLACIER_PKG_VER})
 add_library(${PACKAGE} SHARED ${SRC} ${HEADERS} ${PRIVATE_HEADERS})
