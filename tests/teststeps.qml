@@ -1,0 +1,72 @@
+import QtQuick
+import QtQuick.Window
+
+Window {
+    id: root
+
+    property bool ready: false
+    property int clicks: 0
+    property int taps: 0
+    property int upDown: 0
+    property bool escaped: false
+    property string accepted: ""
+
+    width: 320
+    height: 240
+    visible: true
+
+    // The button shows up later, so click has to wait for it.
+    Timer {
+        interval: 300
+        running: true
+        onTriggered: root.ready = true
+    }
+
+    Rectangle {
+        objectName: "button"
+        x: 10
+        y: 10
+        width: 100
+        height: 40
+        color: "steelblue"
+        visible: root.ready
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: root.clicks++
+        }
+    }
+
+    Rectangle {
+        x: 200
+        y: 10
+        width: 100
+        height: 40
+        color: "orange"
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: root.taps++
+        }
+    }
+
+    Rectangle {
+        x: 10
+        y: 80
+        width: 300
+        height: 40
+        border.color: "black"
+
+        TextInput {
+            id: input
+            anchors.fill: parent
+            anchors.margins: 8
+            font.pixelSize: 20
+            focus: true
+            Keys.onUpPressed: root.upDown++
+            Keys.onDownPressed: root.upDown++
+            Keys.onEscapePressed: root.escaped = true
+            onAccepted: root.accepted = text
+        }
+    }
+}

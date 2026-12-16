@@ -19,6 +19,7 @@
 
 #include "glacierapp.h"
 #include "config.h"
+#include "teststeps.h"
 
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
@@ -160,6 +161,10 @@ QQuickWindow* GlacierApp::showWindow(QString rootQMLPath)
         qCDebug(lcGlacierAppCoreLog) << "Application run in shadow mode";
     } else {
         window->show();
+    }
+
+    if (qEnvironmentVariableIsSet("GLACIER_TEST_STEPS")) {
+        new TestSteps(window, qEnvironmentVariable("GLACIER_TEST_STEPS"), qEnvironmentVariable("GLACIER_TEST_DIR"));
     }
 
     return window;

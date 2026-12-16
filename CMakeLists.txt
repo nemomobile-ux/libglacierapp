@@ -17,6 +17,7 @@ set(CMAKE_AUTOUIC ON)
 set(CMAKE_INCLUDE_CURRENT_DIR ON)
 
 option(BUILD_EXAMPLES "Build the example projects" OFF)
+option(BUILD_TESTS "Build the tests" OFF)
 
 include(FindPkgConfig)
 include(FeatureSummary)
@@ -49,6 +50,11 @@ add_subdirectory(src)
 
 if(BUILD_EXAMPLES)
     add_subdirectory(examples)
+endif()
+
+if(BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
 endif()
 
 configure_file(config.h.in ${CMAKE_CURRENT_BINARY_DIR}/config.h @ONLY)
