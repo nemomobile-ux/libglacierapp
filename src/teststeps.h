@@ -21,6 +21,8 @@
 #define TESTSTEPS_H
 
 #include <QElapsedTimer>
+#include <QEvent>
+#include <QList>
 #include <QObject>
 #include <QPointF>
 #include <QStringList>
@@ -44,6 +46,8 @@ class QQuickWindow;
 //   js EXPR                     evaluate EXPR, e.g. pageStack.push(Qt.resolvedUrl("pages/About.qml"))
 //   click OBJECTNAME            wait until the item with this objectName is visible, then click its center
 //   tap X Y                     click at window coordinates
+//   hold X Y [MS]               press at window coordinates and release after MS (default 1500), for press and hold
+//   drag X1 Y1 X2 Y2            press at X1 Y1, move to X2 Y2 in ten steps, release: a swipe or a slow scroll
 //   type TEXT                   send the key presses of TEXT to the focused item
 //   key NAME                    send one key: Return, Backspace, Escape, Left, Right, Up or Down
 //   shot NAME                   save the window to GLACIER_TEST_DIR/NAME.png
@@ -62,6 +66,8 @@ private:
     QString valueText(const QVariant& value);
     QQuickItem* findVisibleItem(QQuickItem* parent, const QString& objectName);
     void click(const QPointF& position);
+    bool readNumbers(const QString& argument, int count, QList<int>* numbers);
+    void sendMouse(QEvent::Type type, const QPointF& position, Qt::MouseButtons buttons);
     bool sendKey(int key, const QString& text);
 
     QQuickWindow* m_window;

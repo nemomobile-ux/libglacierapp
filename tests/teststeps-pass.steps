@@ -25,5 +25,14 @@ expect root.escaped
 key Return
 expect root.accepted === "hello world"
 
+hold 60 160
+expect root.holds === 1 && root.holdClicks === 0
+tap 60 160
+expect root.holds === 1 && root.holdClicks === 1
+hold 60 160 1000
+expect root.holds === 2
+drag 170 160 250 160
+expect square.x > 200
+
 wait 100
 shot form

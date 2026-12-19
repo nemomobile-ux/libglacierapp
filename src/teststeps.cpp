@@ -36,6 +36,8 @@
 
 static const int pollInterval = 50;
 static const int defaultTimeout = 5000;
+static const int defaultHoldTime = 1500;
+static const int dragSteps = 10;
 
 TestSteps::TestSteps(QQuickWindow* window, const QString& stepsFile, const QString& outputDir)
     : QObject(window)
@@ -111,6 +113,38 @@ void TestSteps::runStep(const QString& command, const QString& argument)
         } else {
             fail("tap needs X Y");
         }
+    } else if (command == "hold") {
+        QList<int> numbers;
+        if (!readNumbers(argument, 2, &numbers) && !readNumbers(argument, 3, &numbers)) {
+            fail("hold needs X Y [MS]");
+            return;
+        }
+        const QPointF position(numbers.at(0), numbers.at(1));
+        const int duration = numbers.size() > 2 ? numbers.at(2) : defaultHoldTime;
+        m_timestamp += 1000;
+        sendMouse(QEvent::MouseButtonPress, position, Qt::LeftButton);
+        QTimer::singleShot(duration, this, [this, position, duration]() {
+            m_timestamp += duration;
+            sendMouse(QEvent::MouseButtonRelease, position, Qt::NoButton);
+            stepDone();
+        });
+    } else if (command == "drag") {
+        QList<int> numbers;
+        if (!readNumbers(argument, 4, &numbers)) {
+            fail("drag needs X1 Y1 X2 Y2");
+            return;
+        }
+        const QPointF from(numbers.at(0), numbers.at(1));
+        const QPointF to(numbers.at(2), numbers.at(3));
+        m_timestamp += 1000;
+        sendMouse(QEvent::MouseButtonPress, from, Qt::LeftButton);
+        for (int i = 1; i <= dragSteps; i++) {
+            m_timestamp += 50;
+            sendMouse(QEvent::MouseMove, from + (to - from) * i / dragSteps, Qt::LeftButton);
+        }
+        m_timestamp += 50;
+        sendMouse(QEvent::MouseButtonRelease, to, Qt::NoButton);
+        stepDone();
     } else if (command == "type") {
         for (const QChar character : argument) {
             if (!sendKey(character.toUpper().unicode(), QString(character))) {
@@ -260,18 +294,38 @@ QQuickItem* TestSteps::findVisibleItem(QQuickItem* parent, const QString& object
 // previous one, so that two clicks in a row are not taken as a double click.
 void TestSteps::click(const QPointF& position)
 {
-    const QPointF global = m_window->mapToGlobal(position);
     m_timestamp += 1000;
-    QMouseEvent press(QEvent::MouseButtonPress, position, position, global, Qt::LeftButton, Qt::LeftButton,
-        Qt::NoModifier);
-    press.setTimestamp(m_timestamp);
-    QCoreApplication::sendEvent(m_window, &press);
-
+    sendMouse(QEvent::MouseButtonPress, position, Qt::LeftButton);
     m_timestamp += 50;
-    QMouseEvent release(QEvent::MouseButtonRelease, position, position, global, Qt::LeftButton, Qt::NoButton,
-        Qt::NoModifier);
-    release.setTimestamp(m_timestamp);
-    QCoreApplication::sendEvent(m_window, &release);
+    sendMouse(QEvent::MouseButtonRelease, position, Qt::NoButton);
+}
+
+// Reads exactly count whole numbers separated by spaces.
+bool TestSteps::readNumbers(const QString& argument, int count, QList<int>* numbers)
+{
+    const QStringList words = argument.split(QLatin1Char(' '), Qt::SkipEmptyParts);
+    numbers->clear();
+    if (words.size() != count) {
+        return false;
+    }
+    for (const QString& word : words) {
+        bool ok = false;
+        numbers->append(word.toInt(&ok));
+        if (!ok) {
+            return false;
+        }
+    }
+    return true;
+}
+
+// One mouse event of the left button at a window position, with the timestamp m_timestamp.
+void TestSteps::sendMouse(QEvent::Type type, const QPointF& position, Qt::MouseButtons buttons)
+{
+    const QPointF global = m_window->mapToGlobal(position);
+    const Qt::MouseButton button = type == QEvent::MouseMove ? Qt::NoButton : Qt::LeftButton;
+    QMouseEvent event(type, position, position, global, button, buttons, Qt::NoModifier);
+    event.setTimestamp(m_timestamp);
+    QCoreApplication::sendEvent(m_window, &event);
 }
 
 // Sends a key press and release to the window, which passes them to the item with active focus.
