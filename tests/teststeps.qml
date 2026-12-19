@@ -61,6 +61,7 @@ Window {
 
         TextInput {
             id: input
+            objectName: "input"
             anchors.fill: parent
             anchors.margins: 8
             font.pixelSize: 20

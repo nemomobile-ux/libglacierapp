@@ -12,6 +12,8 @@ type hello worlx
 key Backspace
 type d
 expect input.text === "hello world"
+expect __steps.item("input").text === "hello world"
+expect __steps.item("no such item") === null
 key Left
 key Left
 expect input.cursorPosition === 9

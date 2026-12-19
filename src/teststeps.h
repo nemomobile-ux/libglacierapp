@@ -38,7 +38,8 @@ class QQuickWindow;
 //   QT_QPA_PLATFORM=offscreen GLACIER_TEST_STEPS=calc.steps GLACIER_TEST_DIR=shots glacier-calc
 //
 // One step per line; empty lines and lines starting with # are ignored. Expressions are QML expressions evaluated
-// in the context of the window's root object, so its ids and properties are visible.
+// in the context of the window's root object, so its ids and properties are visible. __steps.item(OBJECTNAME) in an
+// expression gives the first visible item with this objectName, e.g. expect __steps.item("number").text === "123".
 //   wait MS                     wait MS milliseconds
 //   waitfor EXPR [TIMEOUT_MS]   wait until EXPR is true; fail after TIMEOUT_MS (default 5000). A number at the end
 //                               is the timeout unless an operator stands before it: "count > 5" has none
@@ -52,8 +53,11 @@ class QQuickWindow;
 //   key NAME                    send one key: Return, Backspace, Escape, Left, Right, Up or Down
 //   shot NAME                   save the window to GLACIER_TEST_DIR/NAME.png
 class TestSteps : public QObject {
+    Q_OBJECT
 public:
     TestSteps(QQuickWindow* window, const QString& stepsFile, const QString& outputDir);
+
+    Q_INVOKABLE QQuickItem* item(const QString& objectName);
 
 private:
     void runNextStep();

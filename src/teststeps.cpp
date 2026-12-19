@@ -54,9 +54,15 @@ TestSteps::TestSteps(QQuickWindow* window, const QString& stepsFile, const QStri
         return;
     }
     m_lines = QString::fromUtf8(file.readAll()).split(QLatin1Char('\n'));
+    qmlEngine(m_window)->rootContext()->setContextProperty("__steps", this);
     QDir().mkpath(m_outputDir);
     m_out << "test steps: " << stepsFile << ", screenshots in " << m_outputDir << Qt::endl;
     QTimer::singleShot(0, this, &TestSteps::runNextStep);
+}
+
+QQuickItem* TestSteps::item(const QString& objectName)
+{
+    return findVisibleItem(m_window->contentItem(), objectName);
 }
 
 void TestSteps::runNextStep()
