@@ -60,9 +60,9 @@ TestSteps::TestSteps(QQuickWindow* window, const QString& stepsFile, const QStri
     QTimer::singleShot(0, this, &TestSteps::runNextStep);
 }
 
-QQuickItem* TestSteps::item(const QString& objectName)
+QQuickItem* TestSteps::item(const QString& name)
 {
-    return findVisibleItem(m_window->contentItem(), objectName);
+    return findVisibleItem(m_window->contentItem(), name);
 }
 
 void TestSteps::runNextStep()
@@ -231,7 +231,7 @@ void TestSteps::poll(const QString& command, const QString& argument)
             stepDone();
             return;
         }
-        m_lastError = "no visible item with objectName " + argument;
+        m_lastError = "no visible item with the id or objectName " + argument;
     } else {
         QVariant value;
         QString error;
@@ -278,17 +278,28 @@ QString TestSteps::valueText(const QVariant& value)
     return qmlEngine(m_window)->toScriptValue(value).toString();
 }
 
-QQuickItem* TestSteps::findVisibleItem(QQuickItem* parent, const QString& objectName)
+// The objectName of the item, or its id in the QML file where the item is created. An id is found also inside
+// another component, where the expressions of the steps cannot see it.
+static bool hasName(QQuickItem* item, const QString& name)
+{
+    if (item->objectName() == name) {
+        return true;
+    }
+    QQmlContext* context = qmlContext(item);
+    return context && context->nameForObject(item) == name;
+}
+
+QQuickItem* TestSteps::findVisibleItem(QQuickItem* parent, const QString& name)
 {
     const QList<QQuickItem*> children = parent->childItems();
     for (QQuickItem* child : children) {
         if (!child->isVisible()) {
             continue;
         }
-        if (child->objectName() == objectName && child->width() > 0 && child->height() > 0) {
+        if (hasName(child, name) && child->width() > 0 && child->height() > 0) {
             return child;
         }
-        QQuickItem* found = findVisibleItem(child, objectName);
+        QQuickItem* found = findVisibleItem(child, name);
         if (found) {
             return found;
         }

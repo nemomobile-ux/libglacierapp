@@ -12,6 +12,7 @@ Window {
     property int holdClicks: 0
     property bool escaped: false
     property string accepted: ""
+    property int panelClicks: 0
 
     width: 320
     height: 240
@@ -101,5 +102,30 @@ Window {
             anchors.fill: parent
             drag.target: square
         }
+    }
+
+    // click and __steps.item() find an item by its id too, also inside another component, where the root's
+    // expressions cannot see the id
+    component Panel: Rectangle {
+        color: "olive"
+
+        Rectangle {
+            id: panelButton
+            width: 30
+            height: 20
+            color: "orange"
+
+            MouseArea {
+                anchors.fill: parent
+                onClicked: root.panelClicks++
+            }
+        }
+    }
+
+    Panel {
+        x: 200
+        y: 200
+        width: 40
+        height: 30
     }
 }
