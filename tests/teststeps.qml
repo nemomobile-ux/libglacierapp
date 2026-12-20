@@ -8,6 +8,8 @@ Window {
     property int clicks: 0
     property int taps: 0
     property int upDown: 0
+    property int holds: 0
+    property int holdClicks: 0
     property bool escaped: false
     property string accepted: ""
 
@@ -59,6 +61,7 @@ Window {
 
         TextInput {
             id: input
+            objectName: "input"
             anchors.fill: parent
             anchors.margins: 8
             font.pixelSize: 20
@@ -67,6 +70,36 @@ Window {
             Keys.onDownPressed: root.upDown++
             Keys.onEscapePressed: root.escaped = true
             onAccepted: root.accepted = text
+        }
+    }
+
+    // hold: press and hold, not a click
+    Rectangle {
+        x: 10
+        y: 140
+        width: 100
+        height: 40
+        color: "green"
+
+        MouseArea {
+            anchors.fill: parent
+            onPressAndHold: root.holds++
+            onClicked: root.holdClicks++
+        }
+    }
+
+    // drag: the square follows the mouse
+    Rectangle {
+        id: square
+        x: 150
+        y: 140
+        width: 40
+        height: 40
+        color: "gray"
+
+        MouseArea {
+            anchors.fill: parent
+            drag.target: square
         }
     }
 }
