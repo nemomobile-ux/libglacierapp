@@ -24,3 +24,11 @@ set_tests_properties(teststeps-expect-fails teststeps-waitfor-fails PROPERTIES W
 add_test(NAME teststeps-shot-saved
     COMMAND ${CMAKE_COMMAND} -E md5sum ${CMAKE_CURRENT_BINARY_DIR}/shots/form.png)
 set_tests_properties(teststeps-shot-saved PROPERTIES DEPENDS teststeps-pass)
+
+# A QML file that fails to load: the app must exit with code 1, not crash
+add_test(NAME showwindow-load-failure
+    COMMAND ${CMAKE_COMMAND} -DAPP=$<TARGET_FILE:teststeps-app> -DQML=${CMAKE_CURRENT_SOURCE_DIR}/broken.qml
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/expect-exit-code.cmake)
+set_tests_properties(showwindow-load-failure PROPERTIES
+    ENVIRONMENT QT_QPA_PLATFORM=offscreen
+    TIMEOUT 30)
