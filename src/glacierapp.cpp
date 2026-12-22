@@ -19,6 +19,7 @@
 
 #include "glacierapp.h"
 #include "config.h"
+#include "glacierappadaptor.h"
 #include "teststeps.h"
 
 #include <QDBusConnection>
@@ -88,17 +89,46 @@ QGuiApplication* GlacierApp::app(int& argc, char** argv)
 
     QString serviceName = QString("org.glacier.%1").arg(qApp->applicationName().replace("-", "_"));
     QDBusConnection sessionBus = QDBusConnection::sessionBus();
+    if (!sessionBus.isConnected()) {
+        return app;
+    }
     if (sessionBus.interface()->isServiceRegistered(serviceName)) {
         qCWarning(lcGlacierAppCoreLog) << "Current application run shadow mode. Call and exit.";
+        QStringList arguments = QCoreApplication::arguments().mid(1);
+        // A second prestart must not show the window
+        if (arguments.contains("--prestart") || arguments.contains("-p")) {
+            exit(0);
+        }
         QDBusMessage message = QDBusMessage::createMethodCall(serviceName,
-            "/",
+            "/org/glacier/app",
             "glacier.app",
             "show");
-        sessionBus.call(message);
-        QTimer::singleShot(0, qApp, SLOT(quit()));
+        // The running application brings its window to the front with the token of the launcher (xdg-activation)
+        message << arguments << qEnvironmentVariable("XDG_ACTIVATION_TOKEN");
+        QDBusMessage reply = sessionBus.call(message);
+        if (reply.type() == QDBusMessage::ErrorMessage) {
+            qCWarning(lcGlacierAppCoreLog) << "The running application did not answer:" << reply.errorMessage();
+            exit(1);
+        }
+        // Without a window: the running application shows its own
+        exit(0);
     }
 
+    new GlacierAppAdaptor(instance());
+    sessionBus.registerService(serviceName);
+    sessionBus.registerObject("/org/glacier/app", instance());
+
     return app;
+}
+
+GlacierApp* GlacierApp::instance()
+{
+    static GlacierApp* s_instance = nullptr;
+    if (!s_instance) {
+        s_instance = new GlacierApp();
+        s_instance->setParent(qApp);
+    }
+    return s_instance;
 }
 
 QQmlApplicationEngine* GlacierApp::engine(QObject* parent)

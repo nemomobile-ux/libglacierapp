@@ -1,0 +1,3 @@
+# The first start waits for the arguments of the second one (single-instance.sh)
+waitfor received === "tel:+12345 --flag" 15000
+waitfor token === "test-token" 15000
