@@ -33,6 +33,8 @@
 #include <QtQml>
 #include <QtQuick/QQuickView>
 
+#include <cstdlib>
+
 #ifdef HAVE_CACHE
 #include <MDeclarativeCache>
 #endif
@@ -126,7 +128,9 @@ QQuickWindow* GlacierApp::showWindow(QString rootQMLPath)
     }
 
     if (engine->rootObjects().isEmpty()) {
-        qCritical() << "Root object is empty";
+        // The engine has printed the QML errors; the callers use the window without a check
+        qCritical() << "Root object is empty, the QML file failed to load";
+        exit(EXIT_FAILURE);
     }
 
     QObject* topLevel = engine->rootObjects().constFirst();
