@@ -3,6 +3,8 @@ target_link_libraries(teststeps-app
     Qt6::Gui
     Qt6::Quick
     Glacier::App)
+# Apps such as glacier-camera build without the Qt keywords
+target_compile_definitions(teststeps-app PRIVATE QT_NO_KEYWORDS)
 
 function(add_steps_test NAME)
     add_test(NAME ${NAME}
