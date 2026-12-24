@@ -44,7 +44,7 @@ public:
     // Sends argumentsReceived(), for example to open a link that a second start of the application got
     static GlacierApp* instance();
 
-signals:
+Q_SIGNALS:
     void argumentsReceived(const QStringList& arguments);
 
 private:
