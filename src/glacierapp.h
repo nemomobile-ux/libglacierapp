@@ -34,7 +34,8 @@ class GlacierApp : public QObject {
     Q_OBJECT
 public:
     // Creates the application. When the application runs already, it gets the arguments of this start (without the
-    // program name) and shows its window, and this process exits.
+    // program name) and shows its window, and this process exits. A running application that does not answer in 5 s
+    // hangs: this process then starts a new instance without the D-Bus service.
     static QGuiApplication* app(int& argc, char** argv);
     static QQmlApplicationEngine* engine(QObject* parent = nullptr);
     static QQuickWindow* showWindow(QString rootQMLPath);

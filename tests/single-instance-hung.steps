@@ -1,0 +1,3 @@
+# SPDX-License-Identifier: LGPL-2.0-or-later
+# The second start of a hung application shows its own window
+waitfor visible 5000

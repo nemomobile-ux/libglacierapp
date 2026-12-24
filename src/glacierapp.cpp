@@ -105,10 +105,16 @@ QGuiApplication* GlacierApp::app(int& argc, char** argv)
             "show");
         // The running application brings its window to the front with the token of the launcher (xdg-activation)
         message << arguments << qEnvironmentVariable("XDG_ACTIVATION_TOKEN");
-        QDBusMessage reply = sessionBus.call(message);
+        QDBusMessage reply = sessionBus.call(message, QDBus::Block, 5000);
         if (reply.type() == QDBusMessage::ErrorMessage) {
             qCWarning(lcGlacierAppCoreLog) << "The running application did not answer:" << reply.errorMessage();
-            exit(1);
+            if (QDBusError(reply).type() != QDBusError::NoReply) {
+                exit(1);
+            }
+            // A hung instance keeps the service name: run without it, so that the user gets a window
+            qCWarning(lcGlacierAppCoreLog) << "Starting a new instance; process"
+                                           << sessionBus.interface()->servicePid(serviceName).value() << "hangs";
+            return app;
         }
         // Without a window: the running application shows its own
         exit(0);
