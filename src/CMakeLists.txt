@@ -1,12 +1,12 @@
-set(SRC glacierapp.cpp teststeps.cpp)
+set(SRC glacierapp.cpp glacierappadaptor.cpp teststeps.cpp)
 set(HEADERS glacierapp.h)
-set(PRIVATE_HEADERS teststeps.h)
+set(PRIVATE_HEADERS glacierappadaptor.h teststeps.h)
 
 set(PACKAGE glacierapp${LIBGLACIER_PKG_VER})
 add_library(${PACKAGE} SHARED ${SRC} ${HEADERS} ${PRIVATE_HEADERS})
 add_library(Glacier::App ALIAS ${PACKAGE})
 
-find_package(Qt6 COMPONENTS Core Gui Qml Quick REQUIRED )
+find_package(Qt6 COMPONENTS Core DBus Gui Qml Quick REQUIRED )
 
 if(MLITE6_FOUND)
     add_definitions(-DHAS_MLITE)
@@ -26,6 +26,7 @@ target_link_libraries(${PACKAGE} PUBLIC
     )
 
 target_link_libraries(${PACKAGE} PRIVATE
+    Qt6::DBus
     ${MLITE6}
     ${MDECLARATIVE}
     )

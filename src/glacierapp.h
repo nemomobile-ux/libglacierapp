@@ -23,6 +23,7 @@
 #include <QLocale>
 #include <QLoggingCategory>
 #include <QObject>
+#include <QStringList>
 
 Q_DECLARE_LOGGING_CATEGORY(lcGlacierAppCoreLog)
 
@@ -32,12 +33,19 @@ class QQuickWindow;
 class GlacierApp : public QObject {
     Q_OBJECT
 public:
+    // Creates the application. When the application runs already, it gets the arguments of this start (without the
+    // program name) and shows its window, and this process exits.
     static QGuiApplication* app(int& argc, char** argv);
     static QQmlApplicationEngine* engine(QObject* parent = nullptr);
     static QQuickWindow* showWindow(QString rootQMLPath);
     static QQuickWindow* showWindow();
     static void setLanguage(QLocale::Language lang);
     static void wipe();
+    // Sends argumentsReceived(), for example to open a link that a second start of the application got
+    static GlacierApp* instance();
+
+signals:
+    void argumentsReceived(const QStringList& arguments);
 
 private:
     static void saveWindowSize();

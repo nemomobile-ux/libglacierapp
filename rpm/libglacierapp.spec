@@ -12,6 +12,7 @@ Source0:    https://github.com/nemomobile-ux/%{rname}/archive/refs/tags/%{versio
 BuildRequires:  cmake
 BuildRequires:  pkgconfig(mlite6)
 BuildRequires:  pkgconfig(Qt6Core)
+BuildRequires:  pkgconfig(Qt6DBus)
 BuildRequires:  pkgconfig(Qt6Qml)
 BuildRequires:  pkgconfig(Qt6Quick)
 

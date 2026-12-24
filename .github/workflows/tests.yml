@@ -10,8 +10,8 @@ jobs:
     uses: nemomobile-ux/.github/.github/workflows/build-test.yml@v2
     with:
       package: libglacierapp
-      # Only the tests need these: the QtQuick QML module of the test window
-      extra-packages: qt6-declarative-imports
+      # Only the tests need these: the QtQuick QML module of the test window, dbus-run-session
+      extra-packages: dbus-1 qt6-declarative-imports
       plain: |
         cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTS=ON
         cmake --build build

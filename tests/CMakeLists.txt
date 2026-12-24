@@ -32,3 +32,17 @@ add_test(NAME showwindow-load-failure
 set_tests_properties(showwindow-load-failure PROPERTIES
     ENVIRONMENT QT_QPA_PLATFORM=offscreen
     TIMEOUT 30)
+
+add_executable(single-instance-app single-instance-app.cpp)
+target_compile_definitions(single-instance-app PRIVATE SINGLE_INSTANCE_QML="${CMAKE_CURRENT_SOURCE_DIR}/single-instance.qml")
+target_link_libraries(single-instance-app
+    Qt6::Gui
+    Qt6::Quick
+    Glacier::App)
+
+add_test(NAME single-instance
+    COMMAND dbus-run-session -- ${CMAKE_CURRENT_SOURCE_DIR}/single-instance.sh $<TARGET_FILE:single-instance-app>
+        ${CMAKE_CURRENT_SOURCE_DIR}/single-instance.steps)
+set_tests_properties(single-instance PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+    TIMEOUT 60)
