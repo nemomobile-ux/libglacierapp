@@ -46,5 +46,12 @@ add_test(NAME single-instance
     COMMAND dbus-run-session -- ${CMAKE_CURRENT_SOURCE_DIR}/single-instance.sh $<TARGET_FILE:single-instance-app>
         ${CMAKE_CURRENT_SOURCE_DIR}/single-instance.steps)
 set_tests_properties(single-instance PROPERTIES
-    ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;DCONF_PROFILE=/dev/null"
+    TIMEOUT 60)
+
+add_test(NAME single-instance-hung
+    COMMAND dbus-run-session -- ${CMAKE_CURRENT_SOURCE_DIR}/single-instance-hung.sh $<TARGET_FILE:single-instance-app>
+        ${CMAKE_CURRENT_SOURCE_DIR}/single-instance-hung.steps)
+set_tests_properties(single-instance-hung PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;DCONF_PROFILE=/dev/null"
     TIMEOUT 60)

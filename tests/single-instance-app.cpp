@@ -1,5 +1,6 @@
 #include <QGuiApplication>
 #include <QQuickWindow>
+#include <QThread>
 
 #include <glacierapp.h>
 
@@ -8,6 +9,10 @@
 int main(int argc, char* argv[])
 {
     QGuiApplication* app = GlacierApp::app(argc, argv);
+    // A hung instance for single-instance-hung.sh: it owns the D-Bus service and never answers
+    if (qEnvironmentVariableIsSet("SINGLE_INSTANCE_HANG")) {
+        QThread::sleep(60);
+    }
     QQuickWindow* window = GlacierApp::showWindow(QStringLiteral(SINGLE_INSTANCE_QML));
     if (!window) {
         return 2;
