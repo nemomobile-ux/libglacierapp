@@ -55,3 +55,21 @@ add_test(NAME single-instance-hung
 set_tests_properties(single-instance-hung PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;DCONF_PROFILE=/dev/null"
     TIMEOUT 60)
+
+# The window and its render thread end when the app quits, not during the exit handlers
+add_executable(quit-app quit-app.cpp)
+target_link_libraries(quit-app
+    Qt6::Gui
+    Qt6::Quick
+    Glacier::App)
+
+add_test(NAME quit-deletes-window
+    COMMAND quit-app ${CMAKE_CURRENT_SOURCE_DIR}/teststeps.qml)
+set(ENVIRONMENT
+    QT_QPA_PLATFORM=offscreen
+    DCONF_PROFILE=/dev/null
+    GLACIER_TEST_STEPS=${CMAKE_CURRENT_SOURCE_DIR}/teststeps-pass.steps
+    GLACIER_TEST_DIR=${CMAKE_CURRENT_BINARY_DIR}/quit-shots)
+set_tests_properties(quit-deletes-window PROPERTIES
+    ENVIRONMENT "${ENVIRONMENT}"
+    TIMEOUT 30)
