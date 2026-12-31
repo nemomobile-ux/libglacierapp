@@ -143,6 +143,12 @@ QQmlApplicationEngine* GlacierApp::engine(QObject* parent)
     if (!s_engine) {
         setenv("QT_QUICK_CONTROLS_STYLE", "Nemo", 1);
         s_engine = new QQmlApplicationEngine(parent);
+        // The app object is never deleted: end the windows and their render threads before main() returns, or a
+        // render thread still drawing during the exit handlers crashes the app
+        connect(qApp, &QCoreApplication::aboutToQuit, qApp, [] {
+            delete s_engine;
+            s_engine = nullptr;
+        });
     }
     return s_engine;
 }
