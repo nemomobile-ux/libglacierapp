@@ -15,7 +15,8 @@ endif()
 
 if(MDECLARATIVE_FOUND)
     add_definitions(-DHAVE_CACHE)
-    set(MDECLARATIVE "PkgConfig::MDECLARATIVE")
+    set(MDECLARATIVE "${MDECLARATIVE_LIBRARIES}")
+    include_directories(${MDECLARATIVE_INCLUDE_DIRS})
 endif()
 
 target_link_libraries(${PACKAGE} PUBLIC

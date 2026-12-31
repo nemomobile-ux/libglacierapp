@@ -32,7 +32,10 @@ endif()
 
 find_package(PkgConfig)
 pkg_check_modules(MLITE6 mlite6 IMPORTED_TARGET)
-pkg_check_modules(MDECLARATIVE qdeclarative6-boostable IMPORTED_TARGET)
+# Note: no IMPORTED_TARGET here - the .pc also carries -pie -rdynamic
+# link options meant for applications, which must not leak into the
+# shared library link line. Only the libraries are used explicitly.
+pkg_check_modules(MDECLARATIVE qdeclarative6-boostable)
 
 if(MLITE6_FOUND)
     set_property(GLOBAL APPEND PROPERTY PACKAGES_FOUND mlite6)
